@@ -99,7 +99,7 @@ export function Stack() {
         })
         tl.fromTo('[data-flow]', { opacity: 0 }, { opacity: 1, duration: 0.4, immediateRender: false }, end + 0.4)
           .fromTo('[data-orbit]', { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.4, ease: 'back.out(2)', immediateRender: false }, end + 0.4)
-        tl.addLabel('built', end + 0.9).to({}, { duration: 0.8 })
+        tl.addLabel('built', end + 1.1).to({}, { duration: 0.8 })
           .to('[data-graph]', { scale: 0.92, opacity: 0.2, xPercent: -8, duration: 1, ease: 'power2.in' })
           .to('[data-st-head], [data-st-foot]', { opacity: 0, y: -30, duration: 0.8, ease: 'power2.in' }, '<')
 
