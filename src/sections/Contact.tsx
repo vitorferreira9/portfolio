@@ -5,7 +5,7 @@ import { enter, leave, move, say } from '../lib/agents'
 import { Agent } from '../components/Agent'
 import { useScrollTo } from '../lib/smooth-scroll'
 import { profile, projects, techs } from '../data/profile'
-import { DiscordIcon, GithubIcon } from '../components/icons'
+import { DiscordIcon, GithubIcon, LinkedinIcon } from '../components/icons'
 
 const log = [
   { s: 'início', d: 'apresentação carregada' },
@@ -180,7 +180,7 @@ export function Contact() {
 
           <div data-side className="mt-8 flex items-end gap-6 md:absolute md:bottom-0 md:right-0 md:mt-0">
             <p className="hidden max-w-[260px] text-pretty text-sm leading-relaxed text-paper/70 xl:block xl:text-right">
-              Tem um projeto, uma vaga ou quer trocar ideia sobre back-end? Me chama por e-mail ou Discord.
+              Tem um projeto, uma vaga ou quer trocar ideia sobre back-end? Me chama por e-mail, LinkedIn ou Discord.
             </p>
             <div>
               <MailRing />
@@ -216,6 +216,21 @@ export function Contact() {
               </a>
             </li>
             <li data-ct>
+              <a
+                href={profile.linkedin}
+                target="_blank"
+                rel="noreferrer"
+                className="group flex h-full items-center gap-3 rounded-2xl border border-line bg-ink-2/80 p-4 transition-colors hover:border-violet"
+              >
+                <LinkedinIcon className="size-5 shrink-0 text-violet-2" />
+                <span className="min-w-0 flex-1">
+                  <span className="block font-mono text-[10px] uppercase tracking-[0.2em] text-mute">linkedin</span>
+                  <span className="block truncate font-semibold">{profile.name}</span>
+                </span>
+                <ArrowUpRight className="size-4 text-mute transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-paper" />
+              </a>
+            </li>
+            <li data-ct className="sm:col-span-2">
               <div className="flex h-full items-center gap-3 rounded-2xl border border-line bg-ink-2/80 p-4">
                 <DiscordIcon className="size-5 shrink-0 text-violet-2" />
                 <span className="min-w-0 flex-1">
