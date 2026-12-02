@@ -7,7 +7,7 @@ export const profile = {
   role: 'Full Stack Developer',
   location: 'Recife — PE',
   since: 2021,
-  publicRepos: 11,
+  publicRepos: 12,
   avatar: '/avatar.webp',
   github: 'https://github.com/vitorferreira9',
   email: 'vitorferreira1.dev@gmail.com',
