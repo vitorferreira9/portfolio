@@ -10,6 +10,7 @@ export const profile = {
   publicRepos: 11,
   avatar: '/avatar.webp',
   github: 'https://github.com/vitorferreira9',
+  linkedin: 'https://www.linkedin.com/in/vitorferreira9-dev',
   email: 'vitorferreira1.dev@gmail.com',
   discord: 'vytuvlr',
 } as const
