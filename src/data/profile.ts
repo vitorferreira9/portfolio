@@ -90,8 +90,8 @@ export const projects: Project[] = [
       'Sistema de chamados técnicos: API com autenticação por papéis e um painel para abrir, acompanhar e gerenciar chamados.',
     stack: ['TypeScript', 'Express', 'Supabase', 'JWT', 'Next.js', 'Radix UI', 'TanStack'],
     repos: [
-      { label: 'back-end', url: gh('backend-technical-call-system') },
-      { label: 'front-end', url: gh('frontend-technical-call-system') },
+      { label: 'back-end', url: gh('technical-call-system-api') },
+      { label: 'front-end', url: gh('technical-call-system-web') },
     ],
     preview: 'callsystem',
   },
