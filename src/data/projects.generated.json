@@ -1,0 +1,137 @@
+{
+  "source": "pinned",
+  "username": "vitorferreira9",
+  "generatedAt": "2026-12-03T23:33:13.389Z",
+  "repos": [
+    {
+      "repo": "discord-bot-base",
+      "description": "Discord bot foundation in TypeScript: single or multi-instance via .env, optional MongoDB, and auto-loaded commands and events.",
+      "url": "https://github.com/vitorferreira9/discord-bot-base",
+      "homepage": null,
+      "stars": 0,
+      "pushedAt": "2026-12-03T23:12:27Z",
+      "language": "TypeScript",
+      "languages": [
+        "TypeScript"
+      ],
+      "topics": [
+        "bot-template",
+        "discord",
+        "discord-bot",
+        "discord-js",
+        "mongodb",
+        "typescript"
+      ]
+    },
+    {
+      "repo": "portfolio",
+      "description": "Interactive portfolio that builds itself as you scroll: animated agents and a 3D exploded view in pure CSS.",
+      "url": "https://github.com/vitorferreira9/portfolio",
+      "homepage": "https://vitorferreira.vercel.app",
+      "stars": 1,
+      "pushedAt": "2026-12-03T23:25:58Z",
+      "language": "TypeScript",
+      "languages": [
+        "TypeScript",
+        "CSS",
+        "HTML"
+      ],
+      "topics": [
+        "gsap",
+        "portfolio",
+        "react",
+        "scroll-animation",
+        "tailwindcss",
+        "typescript",
+        "vite"
+      ]
+    },
+    {
+      "repo": "simple-fastify-server",
+      "description": "Minimal Fastify + TypeScript API base: Zod-validated env, CORS, Helmet and pretty logs with pino-pretty.",
+      "url": "https://github.com/vitorferreira9/simple-fastify-server",
+      "homepage": null,
+      "stars": 1,
+      "pushedAt": "2026-12-03T23:15:00Z",
+      "language": "TypeScript",
+      "languages": [
+        "TypeScript"
+      ],
+      "topics": [
+        "api-template",
+        "fastify",
+        "nodejs",
+        "rest-api",
+        "typescript",
+        "zod"
+      ]
+    },
+    {
+      "repo": "technical-call-system-api",
+      "description": "Technical support ticket API with role-based JWT auth (admin and requester), Supabase and Swagger docs.",
+      "url": "https://github.com/vitorferreira9/technical-call-system-api",
+      "homepage": null,
+      "stars": 0,
+      "pushedAt": "2026-12-03T23:17:54Z",
+      "language": "TypeScript",
+      "languages": [
+        "TypeScript"
+      ],
+      "topics": [
+        "express",
+        "jwt",
+        "nodejs",
+        "postgresql",
+        "rest-api",
+        "supabase",
+        "swagger",
+        "typescript"
+      ]
+    },
+    {
+      "repo": "technical-call-system-web",
+      "description": "Next.js dashboard for the Technical Call System: open and track support tickets, with validated forms and data tables.",
+      "url": "https://github.com/vitorferreira9/technical-call-system-web",
+      "homepage": null,
+      "stars": 0,
+      "pushedAt": "2026-12-03T23:17:57Z",
+      "language": "TypeScript",
+      "languages": [
+        "TypeScript",
+        "CSS",
+        "JavaScript"
+      ],
+      "topics": [
+        "dashboard",
+        "nextjs",
+        "react",
+        "react-hook-form",
+        "shadcn-ui",
+        "tailwindcss",
+        "typescript"
+      ]
+    },
+    {
+      "repo": "user-management-api",
+      "description": "User REST API: sign-up, JWT login, password change and account deletion, with MongoDB, rate limiting and Swagger.",
+      "url": "https://github.com/vitorferreira9/user-management-api",
+      "homepage": null,
+      "stars": 0,
+      "pushedAt": "2026-12-03T23:14:53Z",
+      "language": "TypeScript",
+      "languages": [
+        "TypeScript"
+      ],
+      "topics": [
+        "express",
+        "jwt",
+        "mongodb",
+        "mongoose",
+        "nodejs",
+        "rest-api",
+        "swagger",
+        "typescript"
+      ]
+    }
+  ]
+}

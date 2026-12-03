@@ -1,8 +1,10 @@
-import type { PreviewKind } from '../data/profile'
+import type { PreviewKind, RepoData } from '../data/projects'
 
 /** Previews esquemáticos com rotas, endpoints e estrutura reais de cada repositório. */
-export function Preview({ kind }: { kind: PreviewKind }) {
+export function Preview({ kind, repo }: { kind: PreviewKind; repo: RepoData }) {
   switch (kind) {
+    case 'generic':
+      return <Generic repo={repo} />
     case 'callsystem':
       return <CallSystem />
     case 'marketx':
@@ -218,6 +220,55 @@ function Community() {
           xK7p
         </span>
         <span className="text-[9px] text-mute">captcha-canvas</span>
+      </div>
+    </div>
+  )
+}
+
+const rtf = new Intl.RelativeTimeFormat('pt-BR', { numeric: 'auto' })
+
+function timeAgo(iso: string) {
+  const days = Math.round((Date.parse(iso) - Date.now()) / 86_400_000)
+  if (Math.abs(days) < 30) return rtf.format(days, 'day')
+  if (Math.abs(days) < 365) return rtf.format(Math.round(days / 30), 'month')
+  return rtf.format(Math.round(days / 365), 'year')
+}
+
+/** Preview para repos sem preview feito à mão: os dados reais do repositório. */
+function Generic({ repo }: { repo: RepoData }) {
+  const langs = repo.languages.length ? repo.languages : repo.language ? [repo.language] : []
+  return (
+    <div className="flex h-full flex-col gap-3 p-4 font-mono text-[11px]">
+      <p data-pv className="text-mute">
+        <span className="text-lime">$</span> gh repo view {repo.repo}
+      </p>
+      <p data-pv className="line-clamp-3 text-[12px] leading-relaxed text-paper/85">{repo.description ?? 'sem descrição'}</p>
+      {langs.length > 0 && (
+        <div data-pv className="space-y-1.5">
+          <p className="text-[10px] uppercase tracking-[0.18em] text-mute">linguagens</p>
+          <div className="flex h-1.5 overflow-hidden rounded-full bg-line/60">
+            {langs.map((l, i) => (
+              <span key={l} className={['bg-violet', 'bg-lime', 'bg-ember', 'bg-violet-2', 'bg-mute', 'bg-paper'][i]} style={{ flex: 2 ** (langs.length - i) }} />
+            ))}
+          </div>
+          <p className="text-paper/70">{langs.join(' · ')}</p>
+        </div>
+      )}
+      {repo.topics.length > 0 && (
+        <ul data-pv className="flex flex-wrap gap-1.5">
+          {repo.topics.slice(0, 8).map((t) => (
+            <li key={t} className="rounded-full border border-violet/30 bg-violet/10 px-2 py-0.5 text-[10px] text-violet-2">
+              {t}
+            </li>
+          ))}
+        </ul>
+      )}
+      <div data-pv className="mt-auto flex items-center gap-4 rounded-lg border border-line bg-ink p-2.5 text-mute">
+        <span>
+          <span className="text-ember">★</span> {repo.stars}
+        </span>
+        <span>último push {timeAgo(repo.pushedAt)}</span>
+        {repo.homepage && <span className="ml-auto text-lime">● no ar</span>}
       </div>
     </div>
   )

@@ -1,10 +1,10 @@
 import { useRef } from 'react'
-import { ArrowUpRight } from 'lucide-react'
+import { ArrowUpRight, Globe } from 'lucide-react'
 import { gsap, MQ, useGSAP } from '../lib/gsap'
 import { drag, enter, leave, move, say } from '../lib/agents'
 import { Agent, agentIds } from '../components/Agent'
 import { TechIcon } from '../components/TechIcon'
-import { projects, type Project } from '../data/profile'
+import { projects, projectsSource, type Project } from '../data/projects'
 import { env } from '../config/env'
 import { Preview } from '../components/Previews'
 import { WindowChrome } from '../components/WindowChrome'
@@ -69,7 +69,7 @@ function ModuleCard({ p, i }: { p: Project; i: number }) {
           </ul>
 
           <div data-layer="links" className="relative flex flex-wrap gap-2">
-            {p.repos.map((r) => (
+            {p.links.map((r) => (
               <a
                 key={r.url}
                 data-in
@@ -78,7 +78,7 @@ function ModuleCard({ p, i }: { p: Project; i: number }) {
                 rel="noreferrer"
                 className="group inline-flex items-center gap-2 rounded-full border border-line bg-ink px-4 py-2 font-mono text-xs transition-colors hover:border-violet hover:bg-violet hover:text-ink"
               >
-                <GithubIcon className="size-3.5" />
+                {r.kind === 'site' ? <Globe className="size-3.5" /> : <GithubIcon className="size-3.5" />}
                 {r.label}
                 <ArrowUpRight className="size-3.5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
               </a>
@@ -92,7 +92,7 @@ function ModuleCard({ p, i }: { p: Project; i: number }) {
             <div data-preview className="flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-ink-3">
               <WindowChrome title={`preview — ${p.id}`} right={<span className="text-lime">compiled ✓</span>} />
               <div className="min-h-0 flex-1">
-                <Preview kind={p.preview} />
+                <Preview kind={p.preview} repo={p.repo} />
               </div>
             </div>
           </div>
@@ -252,7 +252,7 @@ export function Projects() {
             Projetos como <span className="font-serif font-normal italic text-violet-2">módulos</span> de um ecossistema
           </h2>
           <p className="mt-6 max-w-sm leading-relaxed text-paper/70">
-            Seis projetos dos meus repositórios — de APIs e painéis a bots e plugins.
+            {projectsSource === 'pinned' ? 'Os projetos fixados no meu GitHub' : 'Os projetos mais populares do meu GitHub'} — de APIs e painéis a bots e templates.
           </p>
           <p className="mt-6 font-mono text-[11px] text-mute">
             <span className="text-lime">→</span> {projects.length} módulos · role para montar
