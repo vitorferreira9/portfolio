@@ -1,17 +1,19 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { ArrowUpRight, Menu, X } from 'lucide-react'
+import { FolderGit2, House, Layers, Mail, Menu, UserRound, X, type LucideIcon } from 'lucide-react'
 import { gsap, MQ, ScrollTrigger, useGSAP } from '../lib/gsap'
 import { useLenis, useScrollTo } from '../lib/smooth-scroll'
-import { chapterIndex, chapters, profile, type ChapterId } from '../data/profile'
+import { chapters, type ChapterId } from '../data/profile'
+import { useProfile } from '../context/ProfileContext'
 import { MotionNotice, MotionToggle } from './MotionControls'
 
 /** Foto com anel que enche conforme o progresso de scroll da página. */
 function Brand({ onClick }: { onClick: () => void }) {
+  const profile = useProfile()
   return (
     <button
       onClick={onClick}
       aria-label="Voltar ao início"
-      className="group flex items-center gap-3 rounded-full border border-line/80 bg-ink/70 p-1 backdrop-blur-xl transition-colors hover:border-violet/60 sm:pr-5"
+      className="group flex items-center gap-3 rounded-full p-1 pr-1 transition-colors hover:bg-white/[0.04] sm:pr-4"
     >
       <span className="relative grid size-10 shrink-0 place-items-center">
         <AvatarRing />
@@ -58,6 +60,14 @@ function AvatarRing() {
       />
     </svg>
   )
+}
+
+const chapterIcons: Record<ChapterId, LucideIcon> = {
+  inicio: House,
+  sobre: UserRound,
+  stack: Layers,
+  projetos: FolderGit2,
+  contato: Mail,
 }
 
 /**
@@ -133,62 +143,62 @@ export function Navbar({ active }: { active: ChapterId }) {
 
   return (
     <header ref={ref} className="fixed inset-x-0 top-0 z-50 px-3 pt-3 md:px-6 md:pt-5" aria-label="Navegação principal">
-      <div className="relative mx-auto flex max-w-[1500px] items-center justify-between gap-3">
-        <div data-nav-in>
+      <div className="mx-auto flex max-w-[1500px] items-center justify-between gap-3 lg:justify-center">
+        <div data-nav-in className="glass flex items-center gap-1 rounded-full p-1.5 lg:rounded-[26px]">
           <Brand onClick={() => scrollTo(0)} />
-        </div>
 
-        <nav
-          data-nav-in
-          aria-label="Capítulos"
-          className="absolute left-1/2 hidden -translate-x-1/2 rounded-full border border-line/80 bg-ink/70 p-1 backdrop-blur-xl lg:block"
-        >
-          <div ref={listRef} className="relative flex">
-            <span
-              aria-hidden
-              className="absolute inset-y-0 rounded-full bg-paper transition-[left,width] duration-500 ease-[cubic-bezier(.2,.8,.2,1)]"
-              style={indicator}
-            />
-            {chapters.map((c, i) => {
-              const on = c.id === active
-              return (
-                <button
-                  key={c.id}
-                  data-nav={c.id}
-                  onClick={() => go(c.id)}
-                  aria-current={on ? 'step' : undefined}
-                  className={`relative z-10 rounded-full px-4 py-2 text-[13px] font-medium transition-colors duration-300 ${
-                    on ? 'text-ink' : 'text-paper/60 hover:text-paper'
-                  }`}
-                >
-                  <span className={`mr-1.5 font-mono text-[10px] ${on ? 'text-violet' : 'text-mute'}`}>{chapterIndex(i)}</span>
-                  {c.label}
-                </button>
-              )
-            })}
-          </div>
-        </nav>
+          <span aria-hidden className="mx-1 hidden h-9 w-px bg-white/10 lg:block" />
 
-        <div data-nav-in className="flex items-center gap-2">
+          <nav aria-label="Capítulos" className="hidden lg:block">
+            <div ref={listRef} className="relative flex">
+              <span
+                aria-hidden
+                className="glass-pill absolute inset-y-0 rounded-[20px] transition-[left,width] duration-500 ease-[cubic-bezier(.2,.8,.2,1)]"
+                style={indicator}
+              />
+              <span
+                aria-hidden
+                className="pointer-events-none absolute top-full h-8 -translate-y-1/2 rounded-full bg-violet/35 blur-2xl transition-[left,width] duration-700 ease-[cubic-bezier(.2,.8,.2,1)]"
+                style={indicator}
+              />
+              {chapters.map((c) => {
+                const on = c.id === active
+                const Icon = chapterIcons[c.id]
+                return (
+                  <button
+                    key={c.id}
+                    data-nav={c.id}
+                    onClick={() => go(c.id)}
+                    aria-current={on ? 'step' : undefined}
+                    className={`relative z-10 flex min-w-[78px] flex-col items-center gap-1 rounded-[20px] px-4 pb-1.5 pt-2 text-[11.5px] font-medium tracking-tight transition-colors duration-300 ${
+                      on ? 'text-paper' : 'text-paper/50 hover:text-paper/90'
+                    }`}
+                  >
+                    <Icon className="size-[18px]" strokeWidth={on ? 2.2 : 1.8} />
+                    {c.label}
+                  </button>
+                )
+              })}
+            </div>
+          </nav>
+
+          <span aria-hidden className="mx-1 hidden h-9 w-px bg-white/10 lg:block" />
+
           <div className="hidden lg:block">
-            <MotionToggle />
+            <MotionToggle bare />
           </div>
-          <button
-            onClick={() => go('contato')}
-            className="group hidden items-center gap-1.5 rounded-full bg-paper px-4 py-2.5 text-[13px] font-semibold text-ink transition-colors hover:bg-violet-2 sm:inline-flex"
-          >
-            Contato <ArrowUpRight className="size-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-          </button>
-          <button
-            onClick={() => setOpen((o) => !o)}
-            aria-expanded={open}
-            aria-controls="menu-mobile"
-            aria-label={open ? 'Fechar menu' : 'Abrir menu'}
-            className="grid size-11 place-items-center rounded-full border border-line/80 bg-ink/70 backdrop-blur-xl lg:hidden"
-          >
-            {open ? <X className="size-5" /> : <Menu className="size-5" />}
-          </button>
         </div>
+
+        <button
+          data-nav-in
+          onClick={() => setOpen((o) => !o)}
+          aria-expanded={open}
+          aria-controls="menu-mobile"
+          aria-label={open ? 'Fechar menu' : 'Abrir menu'}
+          className="glass grid size-12 place-items-center rounded-full lg:hidden"
+        >
+          {open ? <X className="size-5" /> : <Menu className="size-5" />}
+        </button>
       </div>
 
       {open && (
@@ -198,18 +208,21 @@ export function Navbar({ active }: { active: ChapterId }) {
           className="fixed inset-0 -z-10 flex flex-col justify-end bg-ink/95 px-6 pb-10 pt-24 backdrop-blur-xl lg:hidden"
         >
           <ul className="space-y-1">
-            {chapters.map((c, i) => (
+            {chapters.map((c) => {
+              const Icon = chapterIcons[c.id]
+              return (
               <li key={c.id} className="overflow-hidden">
                 <button
                   data-sheet-item
                   onClick={() => go(c.id)}
                   className="flex w-full items-baseline gap-4 py-1 text-left text-5xl font-extrabold tracking-[-0.04em]"
                 >
-                  <span className="font-mono text-xs text-violet">{chapterIndex(i)}</span>
+                  <Icon className="size-6 shrink-0 self-center text-violet" strokeWidth={1.8} />
                   <span className={c.id === active ? 'text-violet-2' : ''}>{c.label}</span>
                 </button>
               </li>
-            ))}
+              )
+            })}
           </ul>
           <div className="mt-10">
             <MotionToggle showLabel />

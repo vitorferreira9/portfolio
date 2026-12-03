@@ -3,7 +3,7 @@ import { ArrowDown, ArrowUpRight, Check, Loader2 } from 'lucide-react'
 import { gsap, MQ, useGSAP } from '../lib/gsap'
 import { agentEl, connect, drag, enter, leave, move, say } from '../lib/agents'
 import { useScrollTo } from '../lib/smooth-scroll'
-import { profile } from '../data/profile'
+import { useProfile } from '../context/ProfileContext'
 import type { TechName } from '../data/icons'
 import { Agent, Arrow, agentMeta, type AgentId } from '../components/Agent'
 import { WindowChrome } from '../components/WindowChrome'
@@ -35,6 +35,7 @@ function Chars({ text, className = '' }: { text: string; className?: string }) {
 export function Hero() {
   const root = useRef<HTMLElement>(null)
   const scrollTo = useScrollTo()
+  const profile = useProfile()
 
   useGSAP(
     () => {
@@ -46,7 +47,7 @@ export function Hero() {
 
         // intro: os agentes montam o hero
         const hidden = ['[data-sel]', '[data-tagline]', '[data-cta] > *', '[data-meta]', '[data-hint]']
-        if (wide) hidden.push('[data-log]', '[data-stackcard]', '[data-logrow]')
+        if (wide) hidden.push('[data-profile]', '[data-log]', '[data-stackcard]', '[data-logrow]')
         gsap.set(hidden, { opacity: 0 })
         gsap.set('[data-bar-fill]', { scaleX: 0 })
 
@@ -74,6 +75,7 @@ export function Hero() {
         move(intro, scene, 'copy', { el: '[data-cta]', ax: 0.95, ay: 0.7 }, 2.05, 0.6)
 
         if (wide) {
+          intro.fromTo('[data-profile]', { opacity: 0, y: -18, filter: 'blur(8px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', duration: 1 }, 0.4)
           intro.set(agentEl(scene, 'motion'), { opacity: 1 }, 0.6)
           drag(intro, scene, 'motion', '[data-log]', { dx: 160, dy: 90, rotate: 4 }, 0.6, 1.1, { ax: 0.08, ay: 0.06 })
           intro.to('[data-logrow]', { opacity: 1, duration: 0.4, stagger: 0.15 }, 1.5)
@@ -250,9 +252,52 @@ export function Hero() {
               <GithubIcon className="size-4" /> GitHub <ArrowUpRight className="size-4 text-mute transition-colors group-hover:text-paper" />
             </a>
           </div>
+
+          <div data-hl-out className="mt-8 lg:hidden">
+            <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-mute">{profile.focus}</p>
+            <ul className="mt-3 flex flex-wrap gap-2">
+              {profile.specialties.map((s) => (
+                <li key={s} className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-[12px] text-paper/80">
+                  {s}
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
 
         <div data-hr className="hidden flex-col gap-4 lg:flex">
+          <div data-profile className="glass rounded-2xl p-5">
+            <div className="flex items-center gap-4">
+              <span className="relative shrink-0">
+                <img
+                  src={profile.avatar}
+                  alt={`Foto de ${profile.name}`}
+                  width={64}
+                  height={64}
+                  className="size-16 rounded-2xl object-cover ring-1 ring-white/15"
+                />
+                <span aria-hidden className="absolute -inset-1 -z-10 rounded-[20px] bg-violet/30 blur-lg" />
+              </span>
+              <div className="min-w-0">
+                <p className="flex items-baseline gap-2">
+                  <span className="text-lg font-semibold tracking-tight">{profile.name}</span>
+                  <span className="truncate font-mono text-[11px] text-mute">@{profile.handle}</span>
+                </p>
+                <p className="text-sm text-paper/80">{profile.headline}</p>
+                <p className="mt-0.5 text-sm text-mute">
+                  {profile.focus} · {profile.location}
+                </p>
+              </div>
+            </div>
+            <ul className="mt-4 flex flex-wrap gap-2 border-t border-white/[0.07] pt-4">
+              {profile.specialties.map((s) => (
+                <li key={s} className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-[12px] text-paper/80">
+                  {s}
+                </li>
+              ))}
+            </ul>
+          </div>
+
           <div data-log className="overflow-hidden rounded-2xl border border-line bg-ink-2/90 shadow-[0_30px_80px_-30px_rgba(0,0,0,.8)] backdrop-blur-md">
             <WindowChrome title="agents.log" right={<span className="text-mute">build #01</span>} />
             <ul className="space-y-4 p-5">

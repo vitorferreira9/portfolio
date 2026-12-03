@@ -4,15 +4,17 @@ import { gsap, MQ, useGSAP } from '../lib/gsap'
 import { enter, leave, move, say } from '../lib/agents'
 import { Agent } from '../components/Agent'
 import { useScrollTo } from '../lib/smooth-scroll'
-import { profile, projects, techs } from '../data/profile'
+import { projects, techs } from '../data/profile'
+import { useProfile } from '../context/ProfileContext'
+import type { DiscordStatus } from '../services/discord.service'
 import { DiscordIcon, GithubIcon, LinkedinIcon } from '../components/icons'
 
-const log = [
-  { s: 'início', d: 'apresentação carregada' },
-  { s: 'sobre', d: `${profile.role} · ${profile.location}` },
-  { s: 'stack', d: `${techs.length} ferramentas conectadas` },
-  { s: 'projetos', d: `${projects.length} módulos montados` },
-]
+const statusLabel: Record<DiscordStatus, { text: string; color: string }> = {
+  online: { text: 'online', color: 'bg-lime' },
+  idle: { text: 'ausente', color: 'bg-ember' },
+  dnd: { text: 'não perturbe', color: 'bg-red-400' },
+  offline: { text: 'offline', color: 'bg-mute' },
+}
 
 const rays = Array.from({ length: 14 }, (_, i) => {
   const a = (i / 14) * Math.PI * 2
@@ -21,14 +23,14 @@ const rays = Array.from({ length: 14 }, (_, i) => {
 
 const RING_RADIUS = 38
 
-function MailRing() {
+function MailRing({ email }: { email: string }) {
   const id = useId()
   const label = 'escrever um e-mail · escrever um e-mail · '
   return (
     <a
       data-ring-cta
-      href={`mailto:${profile.email}`}
-      aria-label={`Enviar e-mail para ${profile.email}`}
+      href={`mailto:${email}`}
+      aria-label={`Enviar e-mail para ${email}`}
       className="group relative grid size-28 shrink-0 place-items-center rounded-full bg-ember text-ink transition-transform duration-500 hover:scale-105"
     >
       <svg viewBox="0 0 100 100" aria-hidden className="absolute inset-0 size-full animate-[spin_14s_linear_infinite]">
@@ -71,6 +73,13 @@ function CopyButton({ value, label }: { value: string; label: string }) {
 }
 
 export function Contact() {
+  const profile = useProfile()
+  const log = [
+    { s: 'início', d: 'apresentação carregada' },
+    { s: 'sobre', d: `${profile.role} · ${profile.location}` },
+    { s: 'stack', d: `${techs.length} ferramentas conectadas` },
+    { s: 'projetos', d: `${projects.length} módulos montados` },
+  ]
   const root = useRef<HTMLElement>(null)
   const scrollTo = useScrollTo()
 
@@ -182,14 +191,17 @@ export function Contact() {
             <p className="hidden max-w-[260px] text-pretty text-sm leading-relaxed text-paper/70 xl:block xl:text-right">
               Tem um projeto, uma vaga ou quer trocar ideia sobre back-end? Me chama por e-mail, LinkedIn ou Discord.
             </p>
-            <div>
-              <MailRing />
-            </div>
+            {profile.email && (
+              <div>
+                <MailRing email={profile.email} />
+              </div>
+            )}
           </div>
         </div>
 
         <div data-ct-wrap className="mt-10 grid gap-8 md:mt-14 md:grid-cols-[1.3fr_1fr] md:items-stretch">
           <ul className="grid gap-3 sm:grid-cols-2" aria-label="Contatos">
+            {profile.email && (
             <li data-ct className="sm:col-span-2">
               <div className="group flex items-center gap-4 rounded-2xl border border-line bg-ink-2/80 p-4 transition-colors hover:border-ember md:p-5">
                 <Mail className="size-5 shrink-0 text-ember" aria-hidden />
@@ -200,6 +212,7 @@ export function Contact() {
                 <CopyButton value={profile.email} label="e-mail" />
               </div>
             </li>
+            )}
             <li data-ct>
               <a
                 href={profile.github}
@@ -215,6 +228,7 @@ export function Contact() {
                 <ArrowUpRight className="size-4 text-mute transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-paper" />
               </a>
             </li>
+            {profile.linkedin && (
             <li data-ct>
               <a
                 href={profile.linkedin}
@@ -230,16 +244,27 @@ export function Contact() {
                 <ArrowUpRight className="size-4 text-mute transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-paper" />
               </a>
             </li>
+            )}
+            {profile.discord && (
             <li data-ct className="sm:col-span-2">
               <div className="flex h-full items-center gap-3 rounded-2xl border border-line bg-ink-2/80 p-4">
                 <DiscordIcon className="size-5 shrink-0 text-violet-2" />
                 <span className="min-w-0 flex-1">
                   <span className="block font-mono text-[10px] uppercase tracking-[0.2em] text-mute">discord</span>
-                  <span className="block truncate font-semibold">{profile.discord}</span>
+                  <span className="flex items-center gap-2 truncate font-semibold">
+                    {profile.discord}
+                    {profile.discordStatus && (
+                      <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-normal text-mute">
+                        <span className={`size-2 rounded-full ${statusLabel[profile.discordStatus].color}`} />
+                        {statusLabel[profile.discordStatus].text}
+                      </span>
+                    )}
+                  </span>
                 </span>
                 <CopyButton value={profile.discord} label="usuário do Discord" />
               </div>
             </li>
+            )}
           </ul>
 
           <div
@@ -266,7 +291,7 @@ export function Contact() {
         </div>
 
         <footer className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-line pt-5 font-mono text-[11px] text-mute md:mt-auto md:pt-5">
-          <span>© {new Date().getFullYear()} {profile.name} · Recife, PE</span>
+          <span>© {new Date().getFullYear()} {profile.name} · {profile.location.replace(' — ', ', ')}</span>
           <span className="hidden md:inline">Vite · React · TypeScript · Tailwind · GSAP · Lenis</span>
           <button onClick={() => scrollTo(0)} className="inline-flex items-center gap-1.5 hover:text-paper">
             voltar ao início <ArrowUp className="size-3.5" />

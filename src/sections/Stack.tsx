@@ -1,7 +1,8 @@
 import { useMemo, useRef, useState } from 'react'
 import { gsap, MQ, useGSAP } from '../lib/gsap'
 import { enter, leave, move, say } from '../lib/agents'
-import { clusters, profile, techs, type ClusterId } from '../data/profile'
+import { clusters, techs, type ClusterId } from '../data/profile'
+import { useProfile } from '../context/ProfileContext'
 import { Agent, agentMeta, type AgentId } from '../components/Agent'
 import { TechIcon } from '../components/TechIcon'
 
@@ -42,6 +43,7 @@ function useGraph() {
 const pct = (v: number, total: number) => `${(v / total) * 100}%`
 
 export function Stack() {
+  const profile = useProfile()
   const root = useRef<HTMLElement>(null)
   const { hubs, nodes } = useGraph()
   const [focus, setFocus] = useState<ClusterId | null>(null)

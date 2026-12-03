@@ -1,19 +1,49 @@
 import type { TechName } from './icons'
+import type { DiscordStatus } from '../services/discord.service'
+import { env } from '../config/env'
 
-/** Dados extraídos do perfil público e dos repositórios de github.com/vitorferreira9. */
-export const profile = {
+/**
+ * Perfil exibido no site. Os campos marcados como "API" são sobrescritos em
+ * tempo de execução (ver src/context/ProfileContext.tsx); os valores aqui são
+ * só o primeiro paint e o fallback se a API falhar. O resto é texto editorial.
+ */
+export type Profile = {
+  name: string // API GitHub
+  handle: string // .env
+  role: string
+  headline: string
+  focus: string
+  specialties: readonly string[]
+  location: string
+  since: number // API GitHub
+  publicRepos: number // API GitHub
+  mainLanguage: string // API GitHub (linguagem mais usada nos repos)
+  avatar: string // API GitHub
+  github: string // API GitHub
+  linkedin: string | null // .env
+  email: string | null // .env
+  discord: string | null // API Lanyard, fallback .env
+  discordStatus: DiscordStatus | null // API Lanyard
+}
+
+export const fallbackProfile: Profile = {
   name: 'Vitor Ferreira',
-  handle: 'vitorferreira9',
+  handle: env.github.username,
   role: 'Full Stack Developer',
+  headline: 'Desenvolvedor Full Stack',
+  focus: 'Back-end com Node.js e TypeScript',
+  specialties: ['APIs REST', 'React', 'Next.js', 'PostgreSQL'],
   location: 'Recife — PE',
   since: 2021,
   publicRepos: 12,
+  mainLanguage: 'TypeScript',
   avatar: '/avatar.webp',
-  github: 'https://github.com/vitorferreira9',
-  linkedin: 'https://www.linkedin.com/in/vitorferreira9-dev',
-  email: 'vitorferreira1.dev@gmail.com',
-  discord: 'vytuvlr',
-} as const
+  github: `https://github.com/${env.github.username}`,
+  linkedin: env.linkedinUrl,
+  email: env.contactEmail,
+  discord: env.discord.username,
+  discordStatus: null,
+}
 
 /** Capítulos da página; o id é também a âncora da seção. */
 export type ChapterId = 'inicio' | 'sobre' | 'stack' | 'projetos' | 'contato'
@@ -78,7 +108,7 @@ export type Project = {
   preview: PreviewKind
 }
 
-const gh = (repo: string) => `https://github.com/vitorferreira9/${repo}`
+const gh = (repo: string) => `https://github.com/${env.github.username}/${repo}`
 
 export const projects: Project[] = [
   {

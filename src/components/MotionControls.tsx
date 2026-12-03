@@ -2,14 +2,18 @@ import { useState } from 'react'
 import { motionChoice, motionEnabled, setMotion, systemPrefersReduce } from '../lib/motion'
 import { agentIds, agentMeta } from './Agent'
 
-export function MotionToggle({ showLabel = false }: { showLabel?: boolean }) {
+export function MotionToggle({ showLabel = false, bare = false }: { showLabel?: boolean; bare?: boolean }) {
   return (
     <button
       onClick={() => setMotion(motionEnabled ? 'off' : 'on')}
       aria-pressed={motionEnabled}
       aria-label={motionEnabled ? 'Desligar animações' : 'Ligar animações'}
       title={motionEnabled ? 'Desligar animações' : 'Ligar animações'}
-      className="flex items-center gap-2 rounded-full border border-line/80 bg-ink/70 px-3 py-3 backdrop-blur-xl transition-colors hover:border-violet/60"
+      className={
+        bare
+          ? 'flex h-11 items-center justify-center gap-2 rounded-full px-3 transition-colors hover:bg-white/[0.06]'
+          : 'flex items-center gap-2 rounded-full border border-line/80 bg-ink/70 px-3 py-3 backdrop-blur-xl transition-colors hover:border-violet/60'
+      }
     >
       <span className="flex -space-x-1">
         {agentIds.map((id) => (
@@ -20,7 +24,7 @@ export function MotionToggle({ showLabel = false }: { showLabel?: boolean }) {
           />
         ))}
       </span>
-      <span className={`font-mono text-[10px] text-mute ${showLabel ? '' : 'hidden xl:inline'}`}>
+      <span className={`font-mono text-[10px] text-mute ${showLabel || (bare && !motionEnabled) ? '' : bare ? 'sr-only' : 'hidden xl:inline'}`}>
         animações {motionEnabled ? 'on' : 'off'}
       </span>
     </button>

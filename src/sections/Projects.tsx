@@ -5,6 +5,7 @@ import { drag, enter, leave, move, say } from '../lib/agents'
 import { Agent, agentIds } from '../components/Agent'
 import { TechIcon } from '../components/TechIcon'
 import { projects, type Project } from '../data/profile'
+import { env } from '../config/env'
 import { Preview } from '../components/Previews'
 import { WindowChrome } from '../components/WindowChrome'
 import { GithubIcon } from '../components/icons'
@@ -268,7 +269,7 @@ export function Projects() {
             Todos os módulos <span className="text-lime">compilados.</span>
           </p>
           <a
-            href="https://github.com/vitorferreira9?tab=repositories"
+            href={`https://github.com/${env.github.username}?tab=repositories`}
             target="_blank"
             rel="noreferrer"
             className="group inline-flex items-center gap-2 font-mono text-xs text-mute transition-colors hover:text-paper"

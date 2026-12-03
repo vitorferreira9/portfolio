@@ -4,7 +4,8 @@ import { CalendarDays, FileCode2, GitBranch, MapPin } from 'lucide-react'
 import { gsap, MQ, useGSAP } from '../lib/gsap'
 import { connect, drag, enter, leave, move, say } from '../lib/agents'
 import { Agent, Arrow, agentMeta } from '../components/Agent'
-import { profile } from '../data/profile'
+import type { Profile } from '../data/profile'
+import { useProfile } from '../context/ProfileContext'
 
 type Seg = { t: string; accent?: boolean }
 
@@ -17,18 +18,20 @@ const statement: Seg[] = [
   { t: 'DevOps.', accent: true },
 ]
 
-const stats = [
-  { icon: GitBranch, value: String(profile.publicRepos), label: 'repositórios públicos', pos: 'md:left-0 md:top-[4%]' },
-  { icon: CalendarDays, value: String(profile.since), label: 'no GitHub desde', pos: 'md:right-0 md:top-[18%]' },
-  { icon: MapPin, value: 'Recife', label: 'base — Pernambuco', pos: 'md:left-0 md:bottom-[6%]' },
-  { icon: FileCode2, value: 'TS', label: 'linguagem principal nos repos', pos: 'md:right-0 md:bottom-0' },
+const LANG_SHORT: Record<string, string> = { TypeScript: 'TS', JavaScript: 'JS', Python: 'PY' }
+
+const statsOf = (p: Profile) => [
+  { icon: GitBranch, value: String(p.publicRepos), label: 'repositórios públicos' },
+  { icon: CalendarDays, value: String(p.since), label: 'no GitHub desde' },
+  { icon: MapPin, value: p.location.split(' — ')[0], label: p.location.split(' — ')[1] ? `base — ${p.location.split(' — ')[1]}` : 'base' },
+  { icon: FileCode2, value: LANG_SHORT[p.mainLanguage] ?? p.mainLanguage, label: 'linguagem principal' },
 ]
 
-const code: { k: string; v: ReactNode }[] = [
-  { k: 'role', v: <Str>'Full Stack Developer'</Str> },
-  { k: 'base', v: <Str>'Recife, PE'</Str> },
-  { k: 'github', v: <Str>'@{profile.handle}'</Str> },
-  { k: 'since', v: <span className="text-ember">{profile.since}</span> },
+const codeOf = (p: Profile): { k: string; v: ReactNode }[] => [
+  { k: 'role', v: <Str>'{p.role}'</Str> },
+  { k: 'base', v: <Str>'{p.location.replace(' — ', ', ')}'</Str> },
+  { k: 'github', v: <Str>'@{p.handle}'</Str> },
+  { k: 'since', v: <span className="text-ember">{p.since}</span> },
   { k: 'focus', v: <>[<Str>'back-end'</Str>, <Str>'APIs'</Str>, <Str>'web apps'</Str>]</> },
   { k: 'exploring', v: <>[<Str>'arquitetura'</Str>, <Str>'testes'</Str>, <Str>'devops'</Str>]</> },
 ]
@@ -57,6 +60,9 @@ function Words() {
 
 export function About() {
   const root = useRef<HTMLElement>(null)
+  const profile = useProfile()
+  const stats = statsOf(profile)
+  const code = codeOf(profile)
 
   useGSAP(
     () => {
@@ -106,9 +112,9 @@ export function About() {
           .fromTo('[data-scan]', { top: '0%', opacity: 1 }, { top: '100%', opacity: 0, duration: 0.9, immediateRender: false }, 2.4)
           .fromTo('[data-idtext]', { y: 16, opacity: 0 }, { y: 0, opacity: 1, stagger: 0.12, duration: 0.5, immediateRender: false }, 2.9)
 
-        const stats = gsap.utils.toArray<HTMLElement>('[data-stat]')
+        const statEls = gsap.utils.toArray<HTMLElement>('[data-stat]')
         enter(tl, scene, 'motion', { fx: 1.02, fy: 0.1 }, 2.6)
-        stats.forEach((st, i) =>
+        statEls.forEach((st, i) =>
           drag(tl, scene, 'motion', st, { dx: [-160, 180, -180, 160][i], dy: [-120, -60, 140, 120][i], rotate: i % 2 ? 8 : -8 }, 2.8 + i * 0.55, 0.55, { ax: 0.85, ay: 0.2 }),
         )
         say(tl, scene, 'motion', 1, 5)
@@ -118,11 +124,14 @@ export function About() {
         tl.fromTo('[data-code-line]', { clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0)', stagger: 0.15, duration: 0.4, immediateRender: false }, 4.3)
         say(tl, scene, 'copy', 2, 5.2)
         connect(tl, scene, 'a1', { el: '[data-code-panel]', ax: 1, ay: 0.3, dx: 6 }, { el: card, ax: 0, ay: 0.7, dx: -14 }, 5.2, 0.7, 'copy')
-        connect(tl, scene, 'a2', { el: card, ax: 1, ay: 0.15, dx: 10 }, { el: stats[1], ax: 0.3, ay: 1, dy: 8 }, 5.4, 0.6, 'motion')
+        connect(tl, scene, 'a2', { el: card, ax: 1, ay: 0.35, dx: 8 }, { el: statEls[1], ax: 0, ay: 0.5, dx: -8 }, 5.4, 0.6, 'motion')
 
-        tl.addLabel('built', 6.1).to('[data-about-arrows]', { opacity: 0, duration: 0.4 }, 6.1)
-          .to('[data-stat]', { y: (i) => [-40, -70, 50, 30][i], x: (i) => [-20, 20, -60, 30][i], duration: 1.8 }, 6.2)
-          .to('[data-idcard-wrap]', { y: -45, duration: 1.8 }, 6.2)
+        // agentes saem de cima do conteúdo e param nos espaços vazios
+        move(tl, scene, 'copy', { el: '[data-code-panel]', ax: 1, ay: 1, dx: 24, dy: -10 }, 5.9, 0.5, 'power2.inOut')
+        move(tl, scene, 'motion', { el: statEls[3], ax: 0.55, ay: 1, dy: 22 }, 6.0, 0.5, 'power2.inOut')
+
+        tl.addLabel('built', 6.5).to('[data-about-arrows]', { opacity: 0, duration: 0.4 }, 6.5)
+          .to('[data-about-grid]', { y: -30, duration: 1.2 }, 6.6)
         ;['copy', 'layout', 'motion'].forEach((a, i) => leave(tl, scene, a, 7.4 + i * 0.08))
 
         tl.to('[data-about-content]', { opacity: 0, scale: 0.97, duration: 0.8 }, 7.6)
@@ -178,9 +187,9 @@ export function About() {
 
       <div
         data-about-content
-        className="relative mx-auto grid h-full max-w-[1500px] gap-12 px-5 pb-20 pt-24 md:grid-cols-12 md:gap-8 md:px-10 md:pb-10 md:pt-28"
+        className="relative mx-auto grid h-full max-w-[1400px] items-center gap-12 px-5 pb-20 pt-24 md:grid-cols-12 md:gap-10 md:px-10 md:pb-12 md:pt-28"
       >
-        <div className="flex min-w-0 flex-col md:col-span-7">
+        <div className="min-w-0 md:col-span-6">
           <p className="mb-6 font-mono text-[11px] uppercase tracking-[0.25em] text-mute">
             <span className="text-violet">01</span> — sobre
           </p>
@@ -189,7 +198,7 @@ export function About() {
           </h2>
           <p
             data-statement
-            className="text-[clamp(1.75rem,3.1vw,3.4rem)] font-semibold leading-[1.08] tracking-[-0.025em]"
+            className="text-[clamp(1.6rem,2.5vw,2.75rem)] font-semibold leading-[1.1] tracking-[-0.025em]"
           >
             <Words />
           </p>
@@ -197,7 +206,7 @@ export function About() {
           <div
             data-code-panel
             data-reveal
-            className="mt-10 max-w-xl overflow-hidden rounded-2xl border border-line bg-ink/80 md:mt-auto"
+            className="mt-10 max-w-xl overflow-hidden rounded-2xl border border-line bg-ink/80"
           >
             <div className="flex items-center justify-between border-b border-line px-4 py-2 font-mono text-[11px] text-mute">
               <span>identity.ts</span>
@@ -221,15 +230,15 @@ export function About() {
           </div>
         </div>
 
-        <div className="relative grid min-w-0 grid-cols-2 gap-3 md:col-span-5 md:block">
-          <div data-idcard-wrap className="relative col-span-2 mx-auto mb-4 w-[min(78%,300px)] md:absolute md:left-1/2 md:top-1/2 md:mb-0 md:w-[min(60%,300px)] md:-translate-x-1/2 md:-translate-y-1/2">
+        <div data-about-grid className="grid min-w-0 grid-cols-2 gap-3 md:col-span-6 md:grid-cols-[1.15fr_1fr] md:grid-rows-4 md:gap-4">
+          <div data-idcard-wrap className="relative col-span-2 mx-auto mb-4 w-[min(78%,300px)] md:col-span-1 md:row-span-4 md:m-0 md:w-full">
             {(['-left-3 -top-3 border-l border-t', '-right-3 -top-3 border-r border-t', '-left-3 -bottom-3 border-l border-b', '-right-3 -bottom-3 border-r border-b'] as const).map(
               (c) => (
                 <span key={c} data-corner aria-hidden className={`absolute size-5 border-violet ${c}`} />
               ),
             )}
-            <div data-idcard data-reveal className="relative overflow-hidden rounded-3xl border border-line bg-ink-3 p-3">
-              <div className="relative aspect-square overflow-hidden rounded-2xl bg-ink">
+            <div data-idcard data-reveal className="relative flex h-full flex-col overflow-hidden rounded-3xl border border-line bg-ink-3 p-3">
+              <div className="relative aspect-square overflow-hidden rounded-2xl bg-ink md:aspect-auto md:flex-1">
                 <img
                   data-avatar
                   src={profile.avatar}
@@ -246,7 +255,7 @@ export function About() {
                   className="absolute inset-x-0 h-12 -translate-y-1/2 bg-gradient-to-b from-transparent via-violet/40 to-transparent opacity-0"
                 />
               </div>
-              <div className="flex items-end justify-between gap-3 px-2 pb-1 pt-4">
+              <div className="flex flex-col gap-2 px-2 pb-1 pt-4">
                 <div>
                   <p data-idtext className="text-xl font-bold tracking-tight">
                     {profile.name}
@@ -255,23 +264,27 @@ export function About() {
                     @{profile.handle}
                   </p>
                 </div>
-                <span data-idtext className="whitespace-nowrap rounded-full border border-line bg-ink-3/70 px-2.5 py-1 font-mono text-[11px] tracking-wide text-lime">
+                <span data-idtext className="w-fit whitespace-nowrap rounded-full border border-line bg-ink-3/70 px-2.5 py-1 font-mono text-[11px] tracking-wide text-lime">
                   {profile.role}
                 </span>
               </div>
             </div>
           </div>
 
-          {stats.map(({ icon: Icon, value, label, pos }) => (
+          {stats.map(({ icon: Icon, value, label }) => (
             <div
               key={label}
               data-stat
               data-reveal
-              className={`relative md:absolute ${pos} rounded-2xl border border-line bg-ink/85 p-4 backdrop-blur-md md:w-[44%] md:max-w-[200px]`}
+              className="flex items-center gap-4 rounded-2xl border border-line bg-ink/85 p-4 backdrop-blur-md"
             >
-              <Icon className="mb-3 size-4 text-violet" aria-hidden />
-              <p className="text-3xl font-bold leading-none tracking-tight md:text-4xl">{value}</p>
-              <p className="mt-1.5 font-mono text-[11px] leading-tight text-mute">{label}</p>
+              <span className="grid size-10 shrink-0 place-items-center rounded-xl border border-line bg-ink-3">
+                <Icon className="size-4 text-violet" aria-hidden />
+              </span>
+              <div className="min-w-0">
+                <p className="text-2xl font-bold leading-none tracking-tight md:text-3xl">{value}</p>
+                <p className="mt-1.5 font-mono text-[11px] leading-tight text-mute">{label}</p>
+              </div>
             </div>
           ))}
         </div>
