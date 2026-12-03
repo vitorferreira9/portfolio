@@ -15,26 +15,35 @@ const CY = H / 2
 /** cada agente cuida de dois domínios */
 const owner: Record<ClusterId, AgentId> = { lang: 'layout', back: 'layout', data: 'copy', front: 'copy', bots: 'motion', ops: 'motion' }
 
+/** Órbitas: áreas no anel interno, ferramentas no externo, cada área com seu setor. */
+const HUB = { rx: 210, ry: 148 }
+const LEAF = { rx: 420, ry: 262 }
+const GAP = 0.9 // espaço vazio entre setores, em "vagas" de ferramenta
+
+const onRing = (ring: { rx: number; ry: number }, angle: number, k = 1) => ({
+  x: CX + Math.cos(angle) * ring.rx * k,
+  y: CY + Math.sin(angle) * ring.ry * k,
+})
+
 function useGraph() {
   return useMemo(() => {
+    const slots = techs.length + GAP * clusters.length
+    const unit = (Math.PI * 2) / slots
+    let cursor = -Math.PI / 2 - (techs.filter((t) => t.cluster === clusters[0].id).length * unit) / 2
+
     const hubs = new Map<ClusterId, { x: number; y: number; angle: number }>()
-    clusters.forEach((c, i) => {
-      const angle = -Math.PI / 2 + (i / clusters.length) * Math.PI * 2 + Math.PI / clusters.length
-      hubs.set(c.id, { angle, x: CX + Math.cos(angle) * 250, y: CY + Math.sin(angle) * 178 })
-    })
-    const nodes = techs.map((t) => {
-      const hub = hubs.get(t.cluster)!
-      const sib = techs.filter((s) => s.cluster === t.cluster)
-      const k = sib.indexOf(t)
-      const spread = sib.length > 3 ? 0.46 : 0.6
-      const a = hub.angle + (k - (sib.length - 1) / 2) * spread
-      const r = 140 + (k % 2) * 26
-      return {
-        tech: t,
-        hub,
-        x: Math.min(W - 75, Math.max(75, hub.x + Math.cos(a) * r * 1.28)),
-        y: Math.min(H - 28, Math.max(28, hub.y + Math.sin(a) * r * 0.8)),
-      }
+    const nodes: { tech: (typeof techs)[number]; hub: { x: number; y: number; angle: number }; x: number; y: number; angle: number; ctrl: { x: number; y: number } }[] = []
+
+    clusters.forEach((c) => {
+      const items = techs.filter((t) => t.cluster === c.id)
+      const center = cursor + (items.length * unit) / 2
+      const hub = { angle: center, ...onRing(HUB, center) }
+      hubs.set(c.id, hub)
+      items.forEach((tech, k) => {
+        const angle = cursor + (k + 0.5) * unit
+        nodes.push({ tech, hub, angle, ...onRing(LEAF, angle), ctrl: onRing(HUB, angle, 1.45) })
+      })
+      cursor += (items.length + GAP) * unit
     })
     return { hubs, nodes }
   }, [])
@@ -57,7 +66,7 @@ export function Stack() {
         const graph = scene.querySelector<HTMLElement>('[data-graph]')!
         gsap.set('[data-tech], [data-hub]', { opacity: 0 })
         gsap.set('[data-l1], [data-l2]', { strokeDashoffset: 1 })
-        gsap.set('[data-flow], [data-orbit]', { opacity: 0 })
+        gsap.set('[data-flow], [data-orbit], [data-ring]', { opacity: 0 })
 
         const tl = gsap.timeline({
           defaults: { ease: 'none' },
@@ -66,6 +75,7 @@ export function Stack() {
         tl.fromTo('[data-st-head] > *', { y: 40, opacity: 0 }, { y: 0, opacity: 1, stagger: 0.15, duration: 0.6 }, 0)
           .fromTo('[data-core-wire]', { scaleX: 1, opacity: 1 }, { scaleX: 0, opacity: 0, duration: 0.6 }, 0)
           .fromTo('[data-core]', { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.5, ease: 'back.out(2)' }, 0.3)
+          .fromTo('[data-ring]', { opacity: 0, scale: 0.85 }, { opacity: 1, scale: 1, stagger: 0.15, duration: 0.6, svgOrigin: `${CX} ${CY}`, ease: 'power2.out' }, 0.4)
 
         const core = { el: '[data-core]', ax: 0.5, ay: 0.5 }
         ;(['layout', 'copy', 'motion'] as AgentId[]).forEach((a, i) => enter(tl, scene, a, core, 0.55 + i * 0.08, 0.3))
@@ -153,17 +163,32 @@ export function Stack() {
 
         <div data-graph className="relative mt-2 hidden min-h-[560px] flex-1 md:block pin:min-h-0">
           <svg aria-hidden viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className="absolute inset-0 size-full overflow-visible">
+            {[HUB, LEAF].map((ring, i) => (
+              <ellipse
+                key={i}
+                data-ring
+                cx={CX}
+                cy={CY}
+                rx={ring.rx}
+                ry={ring.ry}
+                fill="none"
+                stroke="var(--color-paper)"
+                strokeOpacity={i ? 0.07 : 0.1}
+                strokeDasharray={i ? '2 6' : undefined}
+                vectorEffect="non-scaling-stroke"
+              />
+            ))}
             {[...hubs.entries()].map(([id, h]) => (
               <path
                 key={id}
                 data-l1={id}
-                d={`M${CX},${CY} Q${(CX + h.x) / 2 + Math.sin(h.angle) * 40},${(CY + h.y) / 2 - Math.cos(h.angle) * 40} ${h.x},${h.y}`}
+                d={`M${CX},${CY} L${h.x},${h.y}`}
                 pathLength={1}
                 strokeDasharray="1"
                 fill="none"
                 stroke="var(--color-violet)"
-                strokeOpacity={dim(id) ? 0.12 : 0.7}
-                strokeWidth="1.25"
+                strokeOpacity={dim(id) ? 0.1 : 0.45}
+                strokeWidth="1"
                 className="transition-[stroke-opacity] duration-300"
               />
             ))}
@@ -171,11 +196,11 @@ export function Stack() {
               <path
                 key={`flow-${id}`}
                 data-flow
-                d={`M${CX},${CY} Q${(CX + h.x) / 2 + Math.sin(h.angle) * 40},${(CY + h.y) / 2 - Math.cos(h.angle) * 40} ${h.x},${h.y}`}
+                d={`M${CX},${CY} L${h.x},${h.y}`}
                 pathLength={1}
                 fill="none"
                 stroke={i % 2 ? 'var(--color-lime)' : 'var(--color-violet-2)'}
-                strokeWidth="2.5"
+                strokeWidth="2"
                 strokeLinecap="round"
                 strokeOpacity={dim(id) ? 0 : 1}
                 className="flow motion-off:hidden"
@@ -186,14 +211,14 @@ export function Stack() {
               <path
                 key={n.tech.name}
                 data-l2={n.tech.cluster}
-                d={`M${n.hub.x},${n.hub.y} L${n.x},${n.y}`}
+                d={`M${n.hub.x},${n.hub.y} Q${n.ctrl.x},${n.ctrl.y} ${n.x},${n.y}`}
                 fill="none"
                 pathLength={1}
                 strokeDasharray="1"
-                stroke="var(--color-paper)"
-                strokeOpacity={dim(n.tech.cluster) ? 0.05 : 0.2}
+                stroke={focus === n.tech.cluster ? 'var(--color-violet-2)' : 'var(--color-paper)'}
+                strokeOpacity={dim(n.tech.cluster) ? 0.03 : focus ? 0.6 : 0.12}
                 strokeWidth="1"
-                className="transition-[stroke-opacity] duration-300"
+                className="transition-[stroke-opacity,stroke] duration-300"
               />
             ))}
           </svg>
@@ -232,34 +257,44 @@ export function Stack() {
               >
                 <span
                   title={c.hint}
-                  className="flex items-center gap-2 rounded-full border border-violet/60 bg-ink-3 py-1 pl-3 pr-1 text-sm font-bold tracking-tight shadow-[0_0_30px_-12px_var(--color-violet)]"
+                  className={`flex items-center gap-2 rounded-full border bg-ink/90 px-3 py-1 text-[13px] font-semibold tracking-tight backdrop-blur-sm transition-colors duration-300 ${
+                    focus === c.id ? 'border-violet text-paper' : 'border-white/10 text-paper/85'
+                  }`}
                 >
+                  <span className="size-1.5 rounded-full bg-violet" />
                   {c.label}
-                  <span className="grid size-5 place-items-center rounded-full bg-violet/20 font-mono text-[10px] font-medium text-violet-2">
-                    {techs.filter((t) => t.cluster === c.id).length}
-                  </span>
                 </span>
               </div>
             )
           })}
 
-          {nodes.map((n) => (
-            <div
-              key={n.tech.name}
-              data-tech={n.tech.name}
-              onMouseEnter={() => setFocus(n.tech.cluster)}
-              onMouseLeave={() => setFocus(null)}
-              className={`absolute -translate-x-1/2 -translate-y-1/2 transition-[filter] duration-300 ${dim(n.tech.cluster) ? 'brightness-[.35]' : ''}`}
-              style={{ left: pct(n.x, W), top: pct(n.y, H) }}
-            >
-              <span className="flex items-center gap-2 rounded-xl border border-line bg-ink-3/95 py-1.5 pl-1.5 pr-3 shadow-[0_8px_24px_-12px_rgba(0,0,0,.8)] transition-colors hover:border-paper/40">
-                <span className="grid size-7 place-items-center rounded-lg bg-ink">
-                  <TechIcon name={n.tech.name} size={16} />
+          {nodes.map((n) => {
+            const left = Math.cos(n.angle) < -0.05
+            const on = focus === n.tech.cluster
+            return (
+              <div
+                key={n.tech.name}
+                data-tech={n.tech.name}
+                onMouseEnter={() => setFocus(n.tech.cluster)}
+                onMouseLeave={() => setFocus(null)}
+                className={`absolute transition-opacity duration-300 ${dim(n.tech.cluster) ? 'opacity-30' : ''}`}
+                style={{ left: pct(n.x, W), top: pct(n.y, H), translate: left ? 'calc(-100% + 16px) -50%' : '-16px -50%' }}
+              >
+                <span className={`flex items-center gap-2.5 ${left ? 'flex-row-reverse' : ''}`}>
+                  <span
+                    className={`grid size-8 shrink-0 place-items-center rounded-full border bg-ink-3 transition-colors duration-300 ${
+                      on ? 'border-violet-2/70' : 'border-white/10'
+                    }`}
+                  >
+                    <TechIcon name={n.tech.name} size={15} />
+                  </span>
+                  <span className={`whitespace-nowrap text-[12px] font-medium transition-colors duration-300 ${on ? 'text-paper' : 'text-paper/75'}`}>
+                    {n.tech.name}
+                  </span>
                 </span>
-                <span className="whitespace-nowrap text-[12px] font-medium">{n.tech.name}</span>
-              </span>
-            </div>
-          ))}
+              </div>
+            )
+          })}
         </div>
 
         <div data-st-foot className="mt-3 hidden gap-6 font-mono text-[11px] text-mute md:flex">
