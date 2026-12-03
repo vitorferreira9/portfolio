@@ -1,48 +1,50 @@
-# Vitor Ferreira — Portfólio
+# Vitor Ferreira — Portfolio
 
-Portfólio interativo de **Vitor Ferreira**, desenvolvedor Full Stack em Recife — PE.
+**🔗 Live: [vitorferreira.vercel.app](https://vitorferreira.vercel.app)**
 
-A página é montada enquanto você rola: três "agentes" (`agent/layout`, `agent/copy` e `agent/motion`) desenham molduras, arrastam cards, ligam setas, conectam a stack e encaixam cada projeto numa vista explodida em 3D.
+Interactive portfolio of **Vitor Ferreira**, Full Stack developer based in Recife, Brazil.
+
+The page builds itself as you scroll: three "agents" (`agent/layout`, `agent/copy` and `agent/motion`) draw frames, drag cards, link arrows, connect the stack and snap each project into a 3D exploded view.
 
 ## Stack
 
 - [Vite](https://vite.dev) + [React](https://react.dev) + TypeScript
 - [Tailwind CSS v4](https://tailwindcss.com)
-- [GSAP](https://gsap.com) + ScrollTrigger para as cenas guiadas por scroll
-- [Lenis](https://lenis.darkroom.engineering) para o scroll suave
-- [Lucide](https://lucide.dev) e [Simple Icons](https://simpleicons.org) para os ícones
+- [GSAP](https://gsap.com) + ScrollTrigger for the scroll-driven scenes
+- [Lenis](https://lenis.darkroom.engineering) for smooth scrolling
+- [Lucide](https://lucide.dev) and [Simple Icons](https://simpleicons.org) for icons
 
-Sem WebGL: os efeitos 3D usam apenas transforms do CSS.
+No WebGL: the 3D effects use CSS transforms only.
 
-## Rodando localmente
+## Running locally
 
-Requer Node.js 20+ e [pnpm](https://pnpm.io).
+Requires Node.js 20+ and [pnpm](https://pnpm.io).
 
 ```bash
 pnpm install
-pnpm dev        # servidor de desenvolvimento
-pnpm build      # typecheck + build de produção em dist/
-pnpm preview    # serve o build localmente
+pnpm dev        # development server
+pnpm build      # typecheck + production build in dist/
+pnpm preview    # serves the build locally
 ```
 
-## Estrutura
+## Structure
 
 ```
 src/
-  App.tsx              # seções, capítulos e cor de fundo por capítulo
-  components/          # Navbar, Agent, previews dos projetos, ícones
-  data/profile.ts      # perfil, stack e projetos (fonte única de conteúdo)
+  App.tsx              # sections, chapters and per-chapter background color
+  components/          # Navbar, Agent, project previews, icons
+  data/profile.ts      # profile, stack and projects (single source of content)
   lib/
-    agents.ts          # coreografia dos agentes (move, drag, connect, say…)
-    motion.ts          # preferência de movimento e media queries
-    smooth-scroll.tsx  # Lenis integrado ao ticker do GSAP
+    agents.ts          # agent choreography (move, drag, connect, say…)
+    motion.ts          # motion preference and media queries
+    smooth-scroll.tsx  # Lenis wired into the GSAP ticker
   sections/            # Hero, About, Stack, Projects, Contact
 ```
 
-O conteúdo vem do perfil público [github.com/vitorferreira9](https://github.com/vitorferreira9). Para atualizar textos, projetos ou tecnologias, edite `src/data/profile.ts`.
+Content comes from the public profile [github.com/vitorferreira9](https://github.com/vitorferreira9). To update copy, projects or technologies, edit `src/data/profile.ts`.
 
-## Acessibilidade e movimento
+## Accessibility and motion
 
-- Respeita `prefers-reduced-motion`: com movimento reduzido, o site abre numa versão estática completa.
-- O visitante pode ligar ou desligar as animações pelo botão da navbar; a escolha fica salva no navegador.
-- No desktop as cenas são fixadas e guiadas por scroll; no celular as animações são simplificadas.
+- Respects `prefers-reduced-motion`: with reduced motion, the site opens as a complete static version.
+- Visitors can turn animations on or off from the navbar button; the choice is saved in the browser.
+- On desktop, scenes are pinned and scroll-driven; on mobile, animations are simplified.
